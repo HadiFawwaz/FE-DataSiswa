@@ -1,5 +1,4 @@
 import type { DrawerContentComponentProps } from "@react-navigation/drawer";
-import { useFocusEffect } from "@react-navigation/native";
 import { DrawerContentScrollView } from "@react-navigation/drawer";
 import * as SecureStore from "expo-secure-store";
 import { useRouter, useSegments } from "expo-router";
@@ -77,6 +76,7 @@ const DRAWER_ITEMS: DrawerItemConfig[] = [
 function CustomDrawerContent(props: DrawerContentComponentProps) {
   const router = useRouter();
   const segments = useSegments();
+  const segmentKey = segments.join("/");
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -99,12 +99,9 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchProfile();
-    }, [fetchProfile]),
-  );
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile, segmentKey]);
 
   const profileView = useMemo(() => {
     const pickString = (keys: string[], fallback: string) => {
@@ -147,6 +144,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
   const handleConfirmLogout = async () => {
     try {
       setIsLoggingOut(true);
+      setProfile(null);
       await SecureStore.deleteItemAsync("userToken");
       setLogoutModalVisible(false);
       props.navigation.closeDrawer();
